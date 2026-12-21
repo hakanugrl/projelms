@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% from "_cover.html" import book %}
+{% block content %}
+<div class="card">
+  <h2>Rezervasyon Yap</h2>
+  <form class="row" method="post" action="{{ url_for('reserve') }}">
+    {% if g.user.is_staff %}
+    <label>Üye
+      <select name="member_id">{% for m in members %}<option value="{{ m.id }}">{{ m.name }}</option>{% endfor %}</select>
+    </label>
+    {% endif %}
+    <label>Materyal
+      <select name="item_id">{% for i in items %}<option value="{{ i.id }}">{{ i.title }}</option>{% endfor %}</select>
+    </label>
+    <button>Sıraya Gir</button>
+  </form>
+  <p class="hint">Yalnızca stokta kopya kalmayan materyaller için rezervasyon yapılabilir.
+     İade edilen kopya sıradaki ilk üyeye ayrılır.</p>
+</div>
+
+<div class="card">
+  <h2>{{ 'Bekleyen Rezervasyonlar' if g.user.is_staff else 'Rezervasyonlarım' }}</h2>
+  <div class="table-wrap">
+    <table>
+      <tr><th>Materyal</th>{% if g.user.is_staff %}<th>Üye</th>{% endif %}<th>Sıra</th><th>Durum</th><th></th></tr>
+      {% for r in pending %}
+      <tr>
+        <td>{{ book(r.title, r.author, r.item_type, r.isbn) }}</td>
+        {% if g.user.is_staff %}<td>{{ r.member_name }}</td>{% endif %}
+        <td>{{ r.position }}</td>
+        <td>{% if r.ready %}<span class="ok">Hazır - ödünç alabilir</span>{% else %}Sırada bekliyor{% endif %}</td>
+        <td>
+          <form class="inline" method="post" action="{{ url_for('cancel_reservation', res_id=r.id) }}">
+            <button class="red">İptal</button>
+          </form>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="5">Bekleyen rezervasyon yok.</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+</div>
+{% endblock %}

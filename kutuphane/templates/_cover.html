@@ -1,0 +1,11 @@
+{# Kapak + başlık + yazar. Kapak ISBN ile Open Library'den gelir; yoksa renkli yedek kapak görünür. #}
+{% macro book(title, author, item_type, isbn) %}
+<div class="bk">
+  <div class="cover sm {{ item_type }}">
+    <span>{{ title }}</span>
+    {% if isbn %}<img src="https://covers.openlibrary.org/b/isbn/{{ isbn }}-M.jpg?default=false"
+         alt="{{ title }}" loading="lazy" onerror="this.remove()">{% endif %}
+  </div>
+  <div class="titlecell"><b>{{ title }}</b><small>{{ author }}</small></div>
+</div>
+{% endmacro %}

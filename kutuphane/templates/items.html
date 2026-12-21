@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block content %}
+{% if g.user.is_staff %}
+<div class="card">
+  <h2>Yeni Materyal</h2>
+  <form class="row" method="post" action="{{ url_for('add_item') }}">
+    <label>Başlık <input name="title" placeholder="Başlık girin..." required></label>
+    <label>Yazar <input name="author" placeholder="Yazar girin..." required></label>
+    <label>Tür
+      <select name="item_type">
+        {% for key, cls in types.items() %}<option value="{{ key }}">{{ cls.label }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Kopya <input name="copies" type="number" min="1" value="1" required ></label>
+    <label>Sayfa / Sayı no / Format <input name="extra" placeholder="Örn: PDF, 724..."></label>
+    <label>ISBN (kapak için) <input name="isbn" placeholder="Örn: 9780132350884"></label>
+    <button>Ekle</button>
+  </form>
+</div>
+
+<div class="card">
+  <h2>ISBN ile Toplu Ekle</h2>
+  <form class="row" method="post" action="{{ url_for('import_items') }}" enctype="multipart/form-data">
+    <label>ISBN dosyası (.txt veya .csv) <input type="file" name="file" accept=".txt,.csv" required></label>
+    <label>Tür
+      <select name="item_type">
+        {% for key, cls in types.items() %}<option value="{{ key }}">{{ cls.label }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Her biri için kopya <input name="copies" type="number" min="1" value="1" required></label>
+    <button>Yükle ve Ekle</button>
+  </form>
+  <p class="hint">Dosyada her satıra bir ISBN yazın (tireli olabilir). Başlık, yazar ve sayfa sayısı Open Library'den otomatik bulunur; internet gerekir.</p>
+</div>
+{% endif %}
+
+<div class="card">
+  <h2>Materyaller</h2>
+  <form class="row" method="get" style="margin-bottom:16px">
+    <input name="q" value="{{ q }}" placeholder="Başlık veya yazar ara..." style="min-width:260px">
+    <button>Ara</button>
+  </form>
+  <div class="table-wrap">
+    <table>
+      <tr><th>Kapak</th><th>Başlık</th><th>Tür</th><th>Detay</th><th>Müsait</th>{% if g.user.is_staff %}<th></th>{% endif %}</tr>
+      {% for i in items %}
+      <tr>
+        <td>
+          <div class="cover {{ i.item_type }}">
+            <span>{{ i.title }}</span>
+            {% if i.isbn %}<img src="https://covers.openlibrary.org/b/isbn/{{ i.isbn }}-M.jpg?default=false"
+                 alt="{{ i.title }}" loading="lazy" onerror="this.remove()">{% endif %}
+          </div>
+        </td>
+        <td class="titlecell"><b>{{ i.title }}</b><small>{{ i.author }}</small></td>
+        <td><span class="pill {{ i.item_type }}">{{ types[i.item_type].label }}</span></td>
+        <td>{{ types[i.item_type].extra_label }}: {{ i.extra or '-' }}</td>
+        <td class="{{ 'ok' if i.available > 0 else 'late' }}">{{ i.available }} / {{ i.copies }}</td>
+        {% if g.user.is_staff %}
+        <td>
+          <form class="inline" method="post" action="{{ url_for('delete_item', item_id=i.id) }}"
+                onsubmit="return confirm('Silinsin mi?')"><button class="red">Sil</button></form>
+        </td>
+        {% endif %}
+      </tr>
+      {% else %}
+      <tr><td colspan="6">Kayıt yok.</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+</div>
+{% endblock %}

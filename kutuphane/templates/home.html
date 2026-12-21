@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% from "_cover.html" import book %}
+{% block content %}
+<div class="stats">
+  {% for label, value, tone in stats %}
+  <div class="stat {{ tone }}"><b>{{ value }}</b><span>{{ label }}</span></div>
+  {% endfor %}
+</div>
+
+<div class="card">
+  <h2>{{ title }}</h2>
+  <div class="table-wrap">
+    <table>
+      <tr><th>Materyal</th>{% if g.user.is_staff %}<th>Üye</th>{% endif %}<th>Son iade</th><th>Durum</th><th>Ceza (şu ana kadar)</th></tr>
+      {% for l in active %}
+      <tr>
+        <td>{{ book(l.title, l.author, l.item_type, l.isbn) }}</td>
+        {% if g.user.is_staff %}<td>{{ l.member_name }}</td>{% endif %}
+        <td>{{ l.due_date }}</td>
+        <td>{% if l.days > 0 %}<span class="late">{{ l.days }} gün gecikmiş</span>{% else %}<span class="ok">Zamanında</span>{% endif %}</td>
+        <td class="{{ 'late' if l.fine > 0 }}">{{ '%.2f' % l.fine }} TL</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="5">{{ 'Geciken ödünç yok.' if g.user.is_staff else 'Şu an elinizde materyal yok.' }}</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+</div>
+{% endblock %}

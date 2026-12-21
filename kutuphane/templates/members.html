@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h2>Yeni Üye</h2>
+  <form class="row" method="post" action="{{ url_for('add_member') }}">
+    <label>Ad Soyad <input name="name" placeholder="Ad Soyad" required></label>
+    <label>E-posta <input name="email" type="email" placeholder="ornek@uni.edu.tr" required></label>
+    <label>Kullanıcı adı <input name="username" placeholder="kullanici" required></label>
+    <label>Şifre <input name="password" type="password" placeholder="en az 4 karakter" required></label>
+    <label>Rol
+      <select name="member_type">
+        {% for key, cls in types.items() %}<option value="{{ key }}">{{ cls.label }}</option>{% endfor %}
+      </select>
+    </label>
+    <button>Ekle</button>
+  </form>
+</div>
+
+<div class="card">
+  <h2>Üyeler</h2>
+  <div class="table-wrap">
+    <table>
+      <tr><th>Ad</th><th>Kullanıcı adı</th><th>E-posta</th><th>Rol</th><th>Limit</th><th>Elindeki</th><th>Ödenmemiş ceza</th><th></th></tr>
+      {% for m in members %}
+      {% set t = types[m.member_type] %}
+      <tr>
+        <td>{{ m.name }}</td>
+        <td>{{ m.username }}</td>
+        <td>{{ m.email }}</td>
+        <td>{{ t.label }}</td>
+        <td>{{ 'Yönetici' if t.is_staff else '%d materyal / %d gün' % (t.max_loans, t.loan_days) }}</td>
+        <td>{{ '-' if t.is_staff else m.active }}</td>
+        <td class="{{ 'late' if m.unpaid > 0 }}">{{ '%.2f' % m.unpaid }} TL</td>
+        <td>
+          <form class="inline" method="post" action="{{ url_for('delete_member', member_id=m.id) }}"
+                onsubmit="return confirm('Silinsin mi?')"><button class="red">Sil</button></form>
+        </td>
+      </tr>
+      {% endfor %}
+    </table>
+  </div>
+</div>
+{% endblock %}
